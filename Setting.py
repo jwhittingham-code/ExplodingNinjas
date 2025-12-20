@@ -1,7 +1,7 @@
 import pygame
 
-win_w = 500
-win_h = 500
+win_w = 1280
+win_h = 720
 screen = pygame.display.set_mode((win_w,win_h))
 clock = pygame.time.Clock()
 frame_rate = 60
@@ -13,3 +13,4 @@ left = pygame.K_LEFT
 up = pygame.K_UP
 down = pygame.K_DOWN
 jump = pygame.K_SPACE
+attack = pygame.K_x 

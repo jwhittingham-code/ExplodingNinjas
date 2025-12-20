@@ -15,7 +15,7 @@ while running:
             running = False
             
             
-   # print(dt)
+   
     screen.fill("black")
     playergroup.update(dt)
     pygame.display.flip()
