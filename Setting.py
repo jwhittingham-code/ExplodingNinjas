@@ -14,3 +14,10 @@ up = pygame.K_UP
 down = pygame.K_DOWN
 jump = pygame.K_SPACE
 attack = pygame.K_x 
+
+
+def platformCollision(platform, player):
+    if player.rect.bottom > platform.top:
+        if player.rect.left < platform.right and player.rect.right > platform.left:
+            player.rect.bottom = platform.top
+            player.grounded = True
