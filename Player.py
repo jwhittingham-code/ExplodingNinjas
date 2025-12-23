@@ -6,9 +6,9 @@ class Player(pygame.sprite.Sprite):
         self.width =6
         self.height = 12
         self.collisionrect = pygame.rect.FRect(win_w/2, win_h/2, self.width, self.height)
-        self.image = pygame.image.load("Art/Ninja/tinyninja1.png").convert_alpha()
+        # self.image = pygame.image.load("Art/Ninja/tinyninja1.png").convert_alpha()
         self.previousdirection = 1
-        self.rect = self.image.get_frect()
+        # self.rect = self.image.get_frect()
 
         self.timer = 0
         self.currenttime = 0
@@ -19,19 +19,42 @@ class Player(pygame.sprite.Sprite):
         self.grounded = False
         self.speed = 0
         self.accel = 20
-        self.maxSpeed = 250
+        self.maxSpeed = 100
+
+        self.idleAnim = []
+        for i in range(1,7):
+            self.idleAnim.append(pygame.image.load(f"Art/Ninja/tinyninja{i}.png").convert_alpha())
+        
+        self.runAnim = []
+        for i in range(8,10):
+            self.runAnim.append(pygame.image.load(f"Art/Ninja/tinyninja{i}.png").convert_alpha())
+        
+        print("runanim range: ", len(self.runAnim))
+        print("idleanim range: ", len(self.idleAnim))
+
+        self.currentAnim = self.runAnim
+        self.currentframe = 0
+        self.animtimer = 0
+        self.image = self.currentAnim[self.currentframe]
+        self.rect = self.image.get_frect()
 
     def getInput(self):
         keys = pygame.key.get_pressed()
         
         if (not keys[right] and not keys[left])or ( keys[right] and  keys[left]) :
             self.speed -= self.accel
+            if self.grounded:
+                self.currentAnim = self.idleAnim
         elif keys[right]:
             self.direction.x = 1
             self.speed += self.accel
+            if self.grounded:
+                self.currentAnim = self.runAnim
         elif keys[left]:
             self.direction.x = -1
             self.speed += self.accel
+            if self.grounded:
+                self.currentAnim = self.runAnim
         
         if keys[jump] and self.jumping == False and self.grounded:
             self.direction.y = -1
@@ -69,13 +92,27 @@ class Player(pygame.sprite.Sprite):
 
     def update(self, dt):
         self.currenttime = pygame.time.get_ticks()
-        if self.previousdirection != self.direction.x:
-            self.image = pygame.transform.flip(self.image,True,False)
-        self.previousdirection = self.direction.x
-        print(self.timer)
+        if self.animtimer < self.currenttime:
+            self.animtimer = self.currenttime + (frame_rate *2)
+            self.currentframe += 1
+            if self.currentframe >= len(self.currentAnim):
+                self.currentframe = 0
+            self.image = self.currentAnim[self.currentframe]
+            if self.direction.x == -1:
+                self.image = pygame.transform.flip(self.image, True, False)
+        
+        
+
+        # if self.previousdirection != self.direction.x:
+        #     for i in self.currentAnim:
+        #         self.currentAnim[i] = pygame.transform.flip(self.currentAnim[i],True,False)
+        # self.previousdirection = self.direction.x
+        
         self.getInput()
         self.movement(dt)
         self.rect.centerx,self.rect.bottom = self.collisionrect.centerx, self.collisionrect.bottom
+        
         pygame.draw.rect(screen,"red",self.collisionrect,width= 1)
-        self.image
+        
+        
         screen.blit(self.image, self.rect)

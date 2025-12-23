@@ -13,7 +13,7 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-    screen.fill("black")
+    screen.fill("grey")
     testrect = pygame.rect.FRect(0,win_h - 100, win_w, 50)
     pygame.draw.rect(screen, "green",testrect)
 

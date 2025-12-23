@@ -1,7 +1,7 @@
 import pygame
 
-win_w = 640
-win_h = 480
+win_w = 480
+win_h = 240
 screen = pygame.display.set_mode((win_w,win_h),pygame.SCALED)
 clock = pygame.time.Clock()
 frame_rate = 60
