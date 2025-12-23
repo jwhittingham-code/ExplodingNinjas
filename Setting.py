@@ -1,8 +1,8 @@
 import pygame
 
-win_w = 1280
-win_h = 720
-screen = pygame.display.set_mode((win_w,win_h))
+win_w = 640
+win_h = 480
+screen = pygame.display.set_mode((win_w,win_h),pygame.SCALED)
 clock = pygame.time.Clock()
 frame_rate = 60
 
@@ -17,7 +17,7 @@ attack = pygame.K_x
 
 
 def platformCollision(platform, player):
-    if player.rect.bottom > platform.top:
-        if player.rect.left < platform.right and player.rect.right > platform.left:
-            player.rect.bottom = platform.top
+    if player.collisionrect.bottom > platform.top:
+        if player.collisionrect.left < platform.right and player.collisionrect.right > platform.left:
+            player.collisionrect.bottom = platform.top
             player.grounded = True

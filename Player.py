@@ -3,20 +3,23 @@ from Setting import *
 class Player(pygame.sprite.Sprite):
     def __init__(self,Groups):
         super().__init__(Groups)
-        self.width = 20
-        self.height = 40
-        self.rect = pygame.rect.FRect(win_w/2, win_h/2, self.width, self.height)
-        
+        self.width =6
+        self.height = 12
+        self.collisionrect = pygame.rect.FRect(win_w/2, win_h/2, self.width, self.height)
+        self.image = pygame.image.load("Art/Ninja/tinyninja1.png").convert_alpha()
+        self.previousdirection = 1
+        self.rect = self.image.get_frect()
+
         self.timer = 0
         self.currenttime = 0
         
-        self.direction = pygame.math.Vector2(0,1)
+        self.direction = pygame.math.Vector2(1,1)
         self.jumpspeed = 0
         self.jumping = False
         self.grounded = False
         self.speed = 0
-        self.accel = 40
-        self.maxSpeed = 500
+        self.accel = 20
+        self.maxSpeed = 250
 
     def getInput(self):
         keys = pygame.key.get_pressed()
@@ -35,7 +38,7 @@ class Player(pygame.sprite.Sprite):
             self.jumpspeed = self.maxSpeed*2
             self.jumping = True
             self.grounded = False
-            self.timer = self.currenttime + 400
+            self.timer = self.currenttime + 200
         if self.jumping:
             if self.timer < self.currenttime:
                 self.direction.y = 1
@@ -46,6 +49,7 @@ class Player(pygame.sprite.Sprite):
             #is this worth its own variable? same goes for MaxSpeeds use.
         if self.jumping == False and self.grounded == False:
             self.jumpspeed += self.accel
+        
                 
     def movement(self,dt):
         if self.speed > self.maxSpeed:
@@ -53,18 +57,25 @@ class Player(pygame.sprite.Sprite):
         if self.speed < 0:
             self.speed = 0
         
+        
         if self.jumpspeed > self.maxSpeed*2:
             self.jumpspeed = self.maxSpeed *2
         if self.jumpspeed < 0:
             self.jumpspeed = 0
 
-        self.rect.centerx += (self.speed * dt) * self.direction.x
+        self.collisionrect.centerx += (self.speed * dt) * self.direction.x
         if self.jumping or self.grounded ==False and self.jumping == False:
-            self.rect.centery += (self.jumpspeed * dt) * self.direction.y
+            self.collisionrect.centery += (self.jumpspeed * dt) * self.direction.y
 
     def update(self, dt):
         self.currenttime = pygame.time.get_ticks()
+        if self.previousdirection != self.direction.x:
+            self.image = pygame.transform.flip(self.image,True,False)
+        self.previousdirection = self.direction.x
         print(self.timer)
         self.getInput()
         self.movement(dt)
-        pygame.draw.rect(screen,"white",self.rect)
+        self.rect.centerx,self.rect.bottom = self.collisionrect.centerx, self.collisionrect.bottom
+        pygame.draw.rect(screen,"red",self.collisionrect,width= 1)
+        self.image
+        screen.blit(self.image, self.rect)
