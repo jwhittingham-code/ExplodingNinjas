@@ -17,7 +17,22 @@ attack = pygame.K_x
 
 
 def platformCollision(platform, player):
-    if player.collisionrect.bottom > platform.top:
-        if player.collisionrect.left < platform.right and player.collisionrect.right > platform.left:
-            player.collisionrect.bottom = platform.top
-            player.grounded = True
+    iscollide = player.collisionrect.colliderect(platform)
+    if player.collisionrect.bottom > platform.top and player.collisionrect.top < platform.top:
+            if player.collisionrect.left < platform.right and player.collisionrect.right > platform.left:
+                player.collisionrect.bottom = platform.top+1
+                player.grounded = True
+           
+    elif player.collisionrect.top < platform.bottom and player.collisionrect.bottom > platform.bottom:
+         if player.collisionrect.left < platform.right and player.collisionrect.right > platform.left:
+                player.collisionrect.top = platform.bottom
+                player.timer = player.currenttime
+                #this basically cancels the jump by killing the timer used in with jump in the input function.
+    
+    elif player.collisionrect.top > platform.top and player.collisionrect.bottom < platform.bottom:
+         if player.collisionrect.left < platform.right and player.collisionrect.right > platform.right:
+              player.collisionrect.left = platform.right
+         elif player.collisionrect.right > platform.left and player.collisionrect.left < platform.left:
+              player.collisionrect.right = platform.left
+    return iscollide
+    

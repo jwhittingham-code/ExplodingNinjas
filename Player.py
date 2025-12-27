@@ -5,7 +5,7 @@ class Player(pygame.sprite.Sprite):
         super().__init__(Groups)
         self.width =6
         self.height = 12
-        self.collisionrect = pygame.rect.FRect(win_w/2, win_h/2, self.width, self.height)
+        self.collisionrect = pygame.rect.FRect(50, win_h/4, self.width, self.height)
         # self.image = pygame.image.load("Art/Ninja/tinyninja1.png").convert_alpha()
         self.previousdirection = 1
         # self.rect = self.image.get_frect()
@@ -29,6 +29,14 @@ class Player(pygame.sprite.Sprite):
         for i in range(8,10):
             self.runAnim.append(pygame.image.load(f"Art/Ninja/tinyninja{i}.png").convert_alpha())
         
+        self.jumpAnim = []
+        for i in range(12,13):
+            self.jumpAnim.append(pygame.image.load(f"Art/Ninja/tinyninja{i}.png").convert_alpha())
+
+        self.fallAnim = []
+        for i in range(14,16):
+            self.fallAnim.append(pygame.image.load(f"Art/Ninja/tinyninja{i}.png").convert_alpha())
+
         print("runanim range: ", len(self.runAnim))
         print("idleanim range: ", len(self.idleAnim))
 
@@ -58,20 +66,24 @@ class Player(pygame.sprite.Sprite):
         
         if keys[jump] and self.jumping == False and self.grounded:
             self.direction.y = -1
-            self.jumpspeed = self.maxSpeed*2
+            self.jumpspeed = self.maxSpeed*5
             self.jumping = True
             self.grounded = False
-            self.timer = self.currenttime + 200
+            self.timer = self.currenttime + 400
+            self.currentAnim =self.jumpAnim
         if self.jumping:
             if self.timer < self.currenttime:
                 self.direction.y = 1
                 self.jumping = False
                 self.jumpspeed = 0
+                self.currentAnim = self.fallAnim
             self.jumpspeed -= self.accel
+
             #5 here feels like a "magic number" if I end up adjusting accel it will affect both movement and jump
             #is this worth its own variable? same goes for MaxSpeeds use.
         if self.jumping == False and self.grounded == False:
             self.jumpspeed += self.accel
+            self.currentAnim = self.fallAnim
         
                 
     def movement(self,dt):
@@ -81,8 +93,8 @@ class Player(pygame.sprite.Sprite):
             self.speed = 0
         
         
-        if self.jumpspeed > self.maxSpeed*2:
-            self.jumpspeed = self.maxSpeed *2
+        if self.jumpspeed > self.maxSpeed*5:
+            self.jumpspeed = self.maxSpeed *5
         if self.jumpspeed < 0:
             self.jumpspeed = 0
 
@@ -110,7 +122,7 @@ class Player(pygame.sprite.Sprite):
         
         self.getInput()
         self.movement(dt)
-        self.rect.centerx,self.rect.bottom = self.collisionrect.centerx, self.collisionrect.bottom
+        self.rect.centerx,self.rect.bottom = self.collisionrect.centerx, self.collisionrect.bottom - 1
         
         pygame.draw.rect(screen,"red",self.collisionrect,width= 1)
         

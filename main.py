@@ -14,13 +14,19 @@ while running:
         if event.type == pygame.QUIT:
             running = False
     screen.fill("grey")
-    testrect = pygame.rect.FRect(0,win_h - 100, win_w, 50)
-    pygame.draw.rect(screen, "green",testrect)
+    testrects = [pygame.rect.FRect(0,win_h - 10, win_w, 10),pygame.rect.FRect(0, win_h -100, 100, 300),pygame.rect.FRect(win_w - 100, win_h -100, 100, 300)]
+    
 
-
+    playercollide = []
    
     playergroup.update(dt)
-    platformCollision(testrect,player)
+    for i in testrects:
+        pygame.draw.rect(screen, "green",i)
+        playercollide.append(platformCollision(i,player))
+    print(playercollide)
+    playercollide = any(playercollide)
+    if playercollide == False:
+        player.grounded = False     
     pygame.display.flip()
 
 pygame.quit()
