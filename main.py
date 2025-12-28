@@ -14,7 +14,7 @@ while running:
         if event.type == pygame.QUIT:
             running = False
     screen.fill("grey")
-    testrects = [pygame.rect.FRect(0,win_h - 10, win_w, 10),pygame.rect.FRect(0, win_h -100, 100, 300),pygame.rect.FRect(win_w - 100, win_h -100, 100, 300)]
+    testrects = [pygame.rect.FRect(0,win_h - 10, win_w, 10),pygame.rect.FRect(0, win_h -100, 100, 300),pygame.rect.FRect(win_w - 100, win_h -100, 100, 300),pygame.rect.FRect(150,win_h/2,50,10)]
     
 
     playercollide = []
