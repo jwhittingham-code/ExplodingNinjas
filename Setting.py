@@ -1,4 +1,10 @@
 import pygame
+from enum import Enum
+class GameState(Enum):
+     MainMenu = 0
+     Play = 1
+     Options = 3
+     GameOver = 4
 
 win_w = 480
 win_h = 240
