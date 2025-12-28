@@ -4,7 +4,8 @@ from Player import Player
 pygame.init()
 
 playergroup = pygame.sprite.Group()
-player = Player(playergroup)
+player = Player(playergroup,True)
+dummy = Player(playergroup)
 
 running = True
 

@@ -1,14 +1,18 @@
 from Setting import *
 
 class Player(pygame.sprite.Sprite):
-    def __init__(self,Groups):
+    def importanim(self,start,end,path,filename,filetype):
+        animlist = []
+        for i in range(start,end):
+            animlist.append(pygame.image.load(f"{path}/{filename}{i}.{filetype}").convert_alpha())
+        return animlist
+
+    def __init__(self,Groups,isplayer = False):
         super().__init__(Groups)
+        self.isplayer = isplayer
         self.width =6
         self.height = 12
         self.collisionrect = pygame.rect.FRect(50, win_h/4, self.width, self.height)
-        # self.image = pygame.image.load("Art/Ninja/tinyninja1.png").convert_alpha()
-        self.previousdirection = 1
-        # self.rect = self.image.get_frect()
 
         self.timer = 0
         self.currenttime = 0
@@ -21,24 +25,13 @@ class Player(pygame.sprite.Sprite):
         self.accel = 20
         self.maxSpeed = 100
 
-        self.idleAnim = []
-        for i in range(1,7):
-            self.idleAnim.append(pygame.image.load(f"Art/Ninja/tinyninja{i}.png").convert_alpha())
+        self.idleAnim = self.importanim(1,7,"Art/Ninja","tinyninja","png")
+                
+        self.runAnim = self.importanim(8,10,"Art/Ninja","tinyninja","png")
         
-        self.runAnim = []
-        for i in range(8,10):
-            self.runAnim.append(pygame.image.load(f"Art/Ninja/tinyninja{i}.png").convert_alpha())
-        
-        self.jumpAnim = []
-        for i in range(12,13):
-            self.jumpAnim.append(pygame.image.load(f"Art/Ninja/tinyninja{i}.png").convert_alpha())
+        self.jumpAnim = self.importanim(12,13,"Art/Ninja","tinyninja","png")
 
-        self.fallAnim = []
-        for i in range(14,16):
-            self.fallAnim.append(pygame.image.load(f"Art/Ninja/tinyninja{i}.png").convert_alpha())
-
-        print("runanim range: ", len(self.runAnim))
-        print("idleanim range: ", len(self.idleAnim))
+        self.fallAnim = self.importanim(14,16,"Art/Ninja","tinyninja","png") 
 
         self.currentAnim = self.runAnim
         self.currentframe = 0
@@ -101,9 +94,10 @@ class Player(pygame.sprite.Sprite):
         self.collisionrect.centerx += (self.speed * dt) * self.direction.x
         if self.jumping or self.grounded ==False and self.jumping == False:
             self.collisionrect.centery += (self.jumpspeed * dt) * self.direction.y
+        
+        self.rect.centerx,self.rect.bottom = self.collisionrect.centerx, self.collisionrect.bottom - 1
 
-    def update(self, dt):
-        self.currenttime = pygame.time.get_ticks()
+    def animation(self):
         if self.animtimer < self.currenttime:
             self.animtimer = self.currenttime + (frame_rate *2)
             self.currentframe += 1
@@ -112,19 +106,16 @@ class Player(pygame.sprite.Sprite):
             self.image = self.currentAnim[self.currentframe]
             if self.direction.x == -1:
                 self.image = pygame.transform.flip(self.image, True, False)
-        
-        
 
-        # if self.previousdirection != self.direction.x:
-        #     for i in self.currentAnim:
-        #         self.currentAnim[i] = pygame.transform.flip(self.currentAnim[i],True,False)
-        # self.previousdirection = self.direction.x
+    def update(self, dt):
+        self.currenttime = pygame.time.get_ticks()
         
-        self.getInput()
+        
+        self.animation()
+        if self.isplayer:
+            self.getInput()
         self.movement(dt)
-        self.rect.centerx,self.rect.bottom = self.collisionrect.centerx, self.collisionrect.bottom - 1
         
-        pygame.draw.rect(screen,"red",self.collisionrect,width= 1)
-        
+        # pygame.draw.rect(screen,"red",self.collisionrect,width= 1)
         
         screen.blit(self.image, self.rect)
