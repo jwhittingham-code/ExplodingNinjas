@@ -7,14 +7,18 @@ class Player(pygame.sprite.Sprite):
             animlist.append(pygame.image.load(f"{path}/{filename}{i}.{filetype}").convert_alpha())
         return animlist
 
-    def __init__(self,Groups,isplayer = False):
+    def __init__(self,Groups,isself = False):
         super().__init__(Groups)
-        self.isplayer = isplayer
+        self.isself = isself
         self.width =6
         self.height = 12
         self.collisionrect = pygame.rect.FRect(50, win_h/4, self.width, self.height)
+        
+        self.attackrect = pygame.rect.FRect(self.collisionrect.left,self.collisionrect.top,self.width *2, self.height)
+        self.attacking = True
 
-        self.timer = 0
+        self.attacktimer = 0
+        self.jumptimer = 0
         self.currenttime = 0
         
         self.direction = pygame.math.Vector2(1,1)
@@ -62,10 +66,10 @@ class Player(pygame.sprite.Sprite):
             self.jumpspeed = self.maxSpeed*5
             self.jumping = True
             self.grounded = False
-            self.timer = self.currenttime + 400
+            self.jumptimer = self.currenttime + 400
             self.currentAnim =self.jumpAnim
         if self.jumping:
-            if self.timer < self.currenttime:
+            if self.jumptimer < self.currenttime:
                 self.direction.y = 1
                 self.jumping = False
                 self.jumpspeed = 0
@@ -76,7 +80,14 @@ class Player(pygame.sprite.Sprite):
             #is this worth its own variable? same goes for MaxSpeeds use.
         if self.jumping == False and self.grounded == False:
             self.jumpspeed += self.accel
-            self.currentAnim = self.fallAnim
+            self.currentAnim = self.fallAnim 
+
+        if keys[attack] and self.attacking == False:
+            self.attacking = True
+            self.attacktimer = self.currenttime + 180
+        
+        if self.attacktimer < self.currenttime:
+            self.attacking = False
         
                 
     def movement(self,dt):
@@ -96,6 +107,12 @@ class Player(pygame.sprite.Sprite):
             self.collisionrect.centery += (self.jumpspeed * dt) * self.direction.y
         
         self.rect.centerx,self.rect.bottom = self.collisionrect.centerx, self.collisionrect.bottom - 1
+        
+        
+        if self.direction.x == 1:
+            self.attackrect.bottomleft = self.collisionrect.bottomright
+        elif self.direction.x == -1:
+            self.attackrect.bottomright = self.collisionrect.bottomleft
 
     def animation(self):
         if self.animtimer < self.currenttime:
@@ -107,15 +124,37 @@ class Player(pygame.sprite.Sprite):
             if self.direction.x == -1:
                 self.image = pygame.transform.flip(self.image, True, False)
 
+    def platformCollision(self,platform):
+        iscollide = self.collisionrect.colliderect(platform)
+        if self.collisionrect.bottom > platform.top and self.collisionrect.top < platform.top:
+                if self.collisionrect.left < platform.right and self.collisionrect.right > platform.left:
+                    self.collisionrect.bottom = platform.top+1
+                    self.grounded = True
+            
+        elif self.collisionrect.top < platform.bottom and self.collisionrect.bottom > platform.bottom:
+            if self.collisionrect.left < platform.right and self.collisionrect.right > platform.left:
+                    self.collisionrect.top = platform.bottom
+                    self.timer = self.currenttime
+                    #this basically cancels the jump by killing the timer used in with jump in the input function.
+        
+        elif self.collisionrect.top > platform.top and self.collisionrect.bottom < platform.bottom:
+            if self.collisionrect.left < platform.right and self.collisionrect.right > platform.right:
+                self.collisionrect.left = platform.right
+            elif self.collisionrect.right > platform.left and self.collisionrect.left < platform.left:
+                self.collisionrect.right = platform.left
+        return iscollide
+
     def update(self, dt):
         self.currenttime = pygame.time.get_ticks()
         
         
         self.animation()
-        if self.isplayer:
+        if self.isself:
             self.getInput()
         self.movement(dt)
         
-        # pygame.draw.rect(screen,"red",self.collisionrect,width= 1)
+        pygame.draw.rect(screen,"red",self.collisionrect,width= 1)
+        if self.attacking:
+            pygame.draw.rect(screen,"red",self.attackrect)
         
         screen.blit(self.image, self.rect)

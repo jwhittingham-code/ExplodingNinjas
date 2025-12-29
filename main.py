@@ -3,14 +3,14 @@ from Player import Player
 from Menu import *
 
 pygame.init()
-gamestate = GameState.MainMenu
+gamestate = GameState.Play
 playergroup = pygame.sprite.Group()
 player = Player(playergroup,True)
 dummy = Player(playergroup)
 
 menufont = pygame.font.Font(None, 30)
-selectsound = pygame.mixer.Sound("Sound/MenuSelect.wav")
-confirmsound = pygame.mixer.Sound("Sound/MenuConfirm.wav")
+selectsound = pygame.mixer.Sound("Sound/MenuConfirm.wav")
+confirmsound = pygame.mixer.Sound("Sound/MenuSelect.wav")
 
 
 running = True
@@ -32,7 +32,7 @@ while running:
         playergroup.update(dt)
         for i in testrects:
             pygame.draw.rect(screen, "green",i)
-            playercollide.append(platformCollision(i,player))
+            playercollide.append(player.platformCollision(i))
         print(playercollide)
         playercollide = any(playercollide)
         if playercollide == False:
