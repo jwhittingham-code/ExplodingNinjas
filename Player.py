@@ -7,9 +7,9 @@ class Player(pygame.sprite.Sprite):
             animlist.append(pygame.image.load(f"{path}/{filename}{i}.{filetype}").convert_alpha())
         return animlist
 
-    def __init__(self,Groups,isself = False):
+    def __init__(self,Groups,isplayer = False):
         super().__init__(Groups)
-        self.isself = isself
+        self.isplayer = isplayer
         self.width =6
         self.height = 12
         self.collisionrect = pygame.rect.FRect(50, win_h/4, self.width, self.height)
@@ -130,6 +130,7 @@ class Player(pygame.sprite.Sprite):
                 if self.collisionrect.left < platform.right and self.collisionrect.right > platform.left:
                     self.collisionrect.bottom = platform.top+1
                     self.grounded = True
+                
             
         elif self.collisionrect.top < platform.bottom and self.collisionrect.bottom > platform.bottom:
             if self.collisionrect.left < platform.right and self.collisionrect.right > platform.left:
@@ -143,15 +144,27 @@ class Player(pygame.sprite.Sprite):
             elif self.collisionrect.right > platform.left and self.collisionrect.left < platform.left:
                 self.collisionrect.right = platform.left
         return iscollide
+    
+    def screencollision(self):
+        if self.collisionrect.x <= 0:
+            self.collisionrect.x = 0
+        elif self.collisionrect.x + self.width >= win_w:
+            self.collisionrect.x = win_w - self.width
+        
+        if self.collisionrect.y <= 0:
+            self.collisionrect.y = 0
+        elif self.collisionrect.y + self.height >= win_h:
+            self.collisionrect.y = win_h - self.height
 
     def update(self, dt):
         self.currenttime = pygame.time.get_ticks()
         
         
         self.animation()
-        if self.isself:
+        if self.isplayer:
             self.getInput()
         self.movement(dt)
+        self.screencollision()
         
         pygame.draw.rect(screen,"red",self.collisionrect,width= 1)
         if self.attacking:
