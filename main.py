@@ -6,7 +6,8 @@ pygame.init()
 gamestate = GameState.Play
 playergroup = pygame.sprite.Group()
 player = Player(playergroup,True)
-dummy = Player(playergroup)
+dummy = [Player(playergroup),Player(playergroup)]
+dummy[1].collisionrect.x = 700
 
 menufont = pygame.font.Font(None, 30)
 selectsound = pygame.mixer.Sound("Sound/MenuConfirm.wav")
@@ -24,19 +25,17 @@ while running:
         gamestate = menu(menufont,menufont,selectsound,confirmsound)
     elif gamestate == GameState.Play:
         screen.fill("grey")
-        testrects = [pygame.rect.FRect(0,win_h - 10, win_w, 10),pygame.rect.FRect(0, win_h -100, 100, 300),pygame.rect.FRect(win_w - 100, win_h -100, 100, 300),pygame.rect.FRect(150,win_h/2,50,10)]
         
-
-        playercollide = []
-    
         playergroup.update(dt)
         for i in testrects:
-            pygame.draw.rect(screen, "green",i)
-            playercollide.append(player.platformCollision(i))
-        print(playercollide)
-        playercollide = any(playercollide)
-        if playercollide == False:
-            player.grounded = False     
+           pygame.draw.rect(screen, "green",i)
+     
+
+        for i in dummy:
+            if player.attacking == True:
+                if i.collisionrect.colliderect(player.attackrect):
+                    i.kill()
+
     pygame.display.flip()
 
 pygame.quit()
